@@ -23,6 +23,7 @@ public class TransacaoService {
     private final TransacaoRepository transacaoRepository;
     private final ContaContabilRepository contaContabilRepository;
     private final ContaBancariaValidator contaBancariaValidator;
+    private final LancamentoContabilService lancamentoContabilService;
 
     @Transactional
     public TransacaoResponseDTO deposito(Long id, BigDecimal valorDeposito){
@@ -50,7 +51,7 @@ public class TransacaoService {
         transacao.setTipo(TipoTransacao.DEPOSITO);
         Transacao transacaoSalva = transacaoRepository.save(transacao);
 
-        contaBancariaValidator.salvarLancamentoContabil(transacao, valorDeposito, contaCaixa, contaDepositosClientes);
+        lancamentoContabilService.registrarLancamentos(transacao, valorDeposito, contaCaixa, contaDepositosClientes);
 
         transacaoSalva.setStatus(StatusTransacao.CONCLUIDA);
         transacaoSalva.setConcluidaEm(LocalDateTime.now());
@@ -92,7 +93,7 @@ public class TransacaoService {
         transacao.setContaOrigem(contaBancariaOrigem);
         Transacao transacaoSalva = transacaoRepository.save(transacao);
 
-        contaBancariaValidator.salvarLancamentoContabil(transacao, valorTransferencia, contaCaixa, contaDepositosClientes);
+        lancamentoContabilService.registrarLancamentos(transacao, valorTransferencia, contaCaixa, contaDepositosClientes);
 
         transacaoSalva.setConcluidaEm(LocalDateTime.now());
         transacaoSalva.setStatus(StatusTransacao.CONCLUIDA);
@@ -127,7 +128,7 @@ public class TransacaoService {
         transacao.setCriadaEm(LocalDateTime.now());
         transacao.setTipo(TipoTransacao.SAQUE);
         Transacao transacaoSalva = transacaoRepository.save(transacao);
-        contaBancariaValidator.salvarLancamentoContabil(transacao, valorSaque, contaCaixa, contaDepositosClientes);
+        lancamentoContabilService.registrarLancamentos(transacao, valorSaque, contaCaixa, contaDepositosClientes);
         transacaoSalva.setStatus(StatusTransacao.CONCLUIDA);
         transacaoSalva.setConcluidaEm(LocalDateTime.now());
         transacaoRepository.save(transacaoSalva);

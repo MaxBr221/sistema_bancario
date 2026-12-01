@@ -22,12 +22,12 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ContaBancariaService {
     private final ContaBancariaRepository contaBancariaRepository;
     private final TransacaoRepository transacaoRepository;
     private final ClienteRepository clienteRepository;
     private final ContaBancariaValidator contaBancariaValidator;
-
 
     @Transactional
     public ContaBancariaResponse criarContaBancaria(ContaBancariaRequest contaBancariaRequest){
@@ -61,7 +61,6 @@ public class ContaBancariaService {
         contaBancariaValidator.isAtiva(contaBancaria);
         return contaBancaria.getSaldo();
     }
-
     public List<TransacaoResponseDTO> extratoBancario(String numero){
         ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
                 .orElseThrow(()-> new UsernameNotFoundException("Conta Bancária não existente!"));
@@ -84,6 +83,7 @@ public class ContaBancariaService {
         contaBancaria.setStatus(StatusConta.ENCERRADA);
         contaBancariaRepository.save(contaBancaria);
     }
+    @Transactional
     public void bloquearConta(String numero){
         ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
                 .orElseThrow(()-> new UsernameNotFoundException("Conta bancaria não existente!"));
@@ -91,6 +91,7 @@ public class ContaBancariaService {
         contaBancaria.setStatus(StatusConta.BLOQUEADA);
         contaBancariaRepository.save(contaBancaria);
     }
+    @Transactional
     public void desbloquearConta(String numero){
         ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
                 .orElseThrow(()-> new UsernameNotFoundException("Conta bancaria não existente!"));

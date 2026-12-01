@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ClienteService {
     private final ClienteRepository clienteRepository;
 
@@ -41,14 +42,11 @@ public class ClienteService {
 
         return new ClienteResponseDTO(clienteSalvo);
     }
-
+    @Transactional
     public void delete(Long id){
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(()-> new UsernameNotFoundException("Usuário não cadastrado!"));
 
         clienteRepository.delete(cliente);
     }
-
-
-
 }
