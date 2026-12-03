@@ -66,7 +66,7 @@ public class ContaBancariaService {
                 .orElseThrow(()-> new UsernameNotFoundException("Conta Bancária não existente!"));
         contaBancariaValidator.isAtiva(contaBancaria);
 
-        List<Transacao> transacaos = transacaoRepository.findContaBancariaByNumero(numero);
+        List<Transacao> transacaos = transacaoRepository.findByContaOrigem(contaBancaria);
         return TransacaoResponseDTO.fromList(transacaos);
     }
 

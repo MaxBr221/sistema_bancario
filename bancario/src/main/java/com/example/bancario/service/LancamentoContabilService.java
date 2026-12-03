@@ -1,10 +1,7 @@
 package com.example.bancario.service;
 
 import com.example.bancario.dto.response.LancamentoContabilResponseDTO;
-import com.example.bancario.model.ContaContabil;
-import com.example.bancario.model.LancamentoContabil;
-import com.example.bancario.model.TipoLancamento;
-import com.example.bancario.model.Transacao;
+import com.example.bancario.model.*;
 import com.example.bancario.repository.LancamentoContabilRespository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,14 +21,16 @@ public class LancamentoContabilService {
     public void registrarLancamentos(
             Transacao transacao,
             BigDecimal valor,
+            ContaBancaria contaBancaria,
             ContaContabil contaDebito,
             ContaContabil contaCredito) {
 
-        validarDados(transacao, valor, contaDebito, contaCredito);
+        validarDados(transacao, valor, contaBancaria, contaDebito, contaCredito);
 
         LancamentoContabil debito = criarLancamento(
                 transacao,
                 valor,
+                contaBancaria,
                 contaDebito,
                 TipoLancamento.DEBITO
         );
@@ -39,6 +38,7 @@ public class LancamentoContabilService {
         LancamentoContabil credito = criarLancamento(
                 transacao,
                 valor,
+                contaBancaria,
                 contaCredito,
                 TipoLancamento.CREDITO
         );
@@ -51,6 +51,7 @@ public class LancamentoContabilService {
     private LancamentoContabil criarLancamento(
             Transacao transacao,
             BigDecimal valor,
+            ContaBancaria contaBancaria,
             ContaContabil contaContabil,
             TipoLancamento natureza) {
 
@@ -58,6 +59,7 @@ public class LancamentoContabilService {
 
         lancamento.setTransacao(transacao);
         lancamento.setValor(valor);
+        lancamento.setContaBancaria(contaBancaria);
         lancamento.setContaContabil(contaContabil);
         lancamento.setNatureza(natureza);
         lancamento.setCriadoEm(LocalDateTime.now());
@@ -67,6 +69,7 @@ public class LancamentoContabilService {
     private void validarDados(
             Transacao transacao,
             BigDecimal valor,
+            ContaBancaria contaBancaria,
             ContaContabil contaDebito,
             ContaContabil contaCredito) {
 
@@ -82,7 +85,7 @@ public class LancamentoContabilService {
             );
         }
 
-        if (contaDebito == null || contaCredito == null) {
+        if (contaDebito == null || contaCredito == null || contaBancaria == null) {
             throw new IllegalArgumentException(
                     "As contas contábeis devem ser informadas."
             );

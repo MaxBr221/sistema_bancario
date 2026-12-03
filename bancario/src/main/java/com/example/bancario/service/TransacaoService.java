@@ -34,12 +34,10 @@ public class TransacaoService {
         if(valorDeposito.compareTo(BigDecimal.ZERO) <= 0){
             throw new IllegalArgumentException("Não é possivel depositar valor menor ou igual a zero.");
         }
-        ContaContabil contaCaixa =
-                contaContabilRepository.findByCodigo("1.01")
+        ContaContabil contaCaixa = contaContabilRepository.findByCodigo("1.01")
                         .orElseThrow(() -> new RuntimeException("Conta Caixa não encontrada"));
 
-        ContaContabil contaDepositosClientes =
-                contaContabilRepository.findByCodigo("2.01")
+        ContaContabil contaDepositosClientes = contaContabilRepository.findByCodigo("2.01")
                         .orElseThrow(() -> new RuntimeException("Conta de depósitos não encontrada"));
 
         Transacao transacao = new Transacao();
@@ -51,7 +49,7 @@ public class TransacaoService {
         transacao.setTipo(TipoTransacao.DEPOSITO);
         Transacao transacaoSalva = transacaoRepository.save(transacao);
 
-        lancamentoContabilService.registrarLancamentos(transacao, valorDeposito, contaCaixa, contaDepositosClientes);
+        lancamentoContabilService.registrarLancamentos(transacao, valorDeposito, contaBancaria, contaCaixa, contaDepositosClientes);
 
         transacaoSalva.setStatus(StatusTransacao.CONCLUIDA);
         transacaoSalva.setConcluidaEm(LocalDateTime.now());
@@ -69,12 +67,10 @@ public class TransacaoService {
                 .orElseThrow(() -> new UsernameNotFoundException("Conta Bancaria não encontrada!"));
         contaBancariaValidator.isAtiva(contaBancariaDestino);
 
-        ContaContabil contaCaixa =
-                contaContabilRepository.findByCodigo("1.01")
+        ContaContabil contaCaixa = contaContabilRepository.findByCodigo("1.01")
                         .orElseThrow(() -> new RuntimeException("Conta Caixa não encontrada"));
 
-        ContaContabil contaDepositosClientes =
-                contaContabilRepository.findByCodigo("2.01")
+        ContaContabil contaDepositosClientes = contaContabilRepository.findByCodigo("2.01")
                         .orElseThrow(() -> new RuntimeException("Conta de depósitos não encontrada"));
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -93,7 +89,7 @@ public class TransacaoService {
         transacao.setContaOrigem(contaBancariaOrigem);
         Transacao transacaoSalva = transacaoRepository.save(transacao);
 
-        lancamentoContabilService.registrarLancamentos(transacao, valorTransferencia, contaCaixa, contaDepositosClientes);
+        lancamentoContabilService.registrarLancamentos(transacao, valorTransferencia, contaBancariaDestino, contaCaixa, contaDepositosClientes);
 
         transacaoSalva.setConcluidaEm(LocalDateTime.now());
         transacaoSalva.setStatus(StatusTransacao.CONCLUIDA);
@@ -113,13 +109,12 @@ public class TransacaoService {
         contaBancariaValidator.isAtiva(contaBancaria);
 
         Transacao transacao = new Transacao();
-        ContaContabil contaCaixa =
-                contaContabilRepository.findByCodigo("1.01")
+        ContaContabil contaCaixa = contaContabilRepository.findByCodigo("1.01")
                         .orElseThrow(() -> new RuntimeException("Conta Caixa não encontrada"));
 
-        ContaContabil contaDepositosClientes =
-                contaContabilRepository.findByCodigo("2.01")
+        ContaContabil contaDepositosClientes = contaContabilRepository.findByCodigo("2.01")
                         .orElseThrow(() -> new RuntimeException("Conta de depósitos não encontrada"));
+
         if(valorSaque.compareTo(transacao.getValor()) > 0){
             throw new IllegalArgumentException("Valor de saque maior que valor disponivel em conta.");
         }
@@ -128,7 +123,7 @@ public class TransacaoService {
         transacao.setCriadaEm(LocalDateTime.now());
         transacao.setTipo(TipoTransacao.SAQUE);
         Transacao transacaoSalva = transacaoRepository.save(transacao);
-        lancamentoContabilService.registrarLancamentos(transacao, valorSaque, contaCaixa, contaDepositosClientes);
+        lancamentoContabilService.registrarLancamentos(transacao, valorSaque, contaBancaria, contaCaixa, contaDepositosClientes);
         transacaoSalva.setStatus(StatusTransacao.CONCLUIDA);
         transacaoSalva.setConcluidaEm(LocalDateTime.now());
         transacaoRepository.save(transacaoSalva);

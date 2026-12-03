@@ -25,6 +25,10 @@ public class LancamentoContabil {
     @JoinColumn(name = "conta_contabil_id", nullable = false)
     private ContaContabil contaContabil;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "conta_bancaria_id")
+    private ContaBancaria contaBancaria;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private TipoLancamento natureza;
