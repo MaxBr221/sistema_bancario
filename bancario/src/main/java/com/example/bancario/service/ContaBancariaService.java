@@ -3,6 +3,8 @@ package com.example.bancario.service;
 import com.example.bancario.dto.request.ContaBancariaRequest;
 import com.example.bancario.dto.response.ContaBancariaResponse;
 import com.example.bancario.dto.response.TransacaoResponseDTO;
+import com.example.bancario.exception.ResourceNotFoundException;
+import com.example.bancario.exception.UnauthorizedException;
 import com.example.bancario.model.Cliente;
 import com.example.bancario.model.ContaBancaria;
 import com.example.bancario.model.StatusConta;
@@ -12,7 +14,6 @@ import com.example.bancario.repository.ContaBancariaRepository;
 import com.example.bancario.repository.TransacaoRepository;
 import com.example.bancario.validator.ContaBancariaValidator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,10 +33,10 @@ public class ContaBancariaService {
     @Transactional
     public ContaBancariaResponse criarContaBancaria(ContaBancariaRequest contaBancariaRequest){
         if(contaBancariaRepository.existsByNumero(contaBancariaRequest.numero())){
-            throw new IllegalArgumentException("Conta já criada!");
+            throw new UnauthorizedException("Conta já criada!");
         }
         if(!clienteRepository.existsByCpf(contaBancariaRequest.cliente().getCpf())){
-            throw new UsernameNotFoundException("Cliente não ativo ainda!");
+            throw new UnauthorizedException("Cliente não ativo ainda!");
         }
         ContaBancaria contaBancaria = new ContaBancaria();
         contaBancaria.setCliente(contaBancaria.getCliente());
@@ -49,21 +50,18 @@ public class ContaBancariaService {
         return new ContaBancariaResponse(contaSalva);
     }
     public ContaBancariaResponse consultaConta(String numero){
-        ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
-                .orElseThrow(()-> new UsernameNotFoundException("Conta Bancária não existente!"));
+        ContaBancaria contaBancaria = buscarContaBancaria(numero);
         contaBancariaValidator.isAtiva(contaBancaria);
 
         return new ContaBancariaResponse(contaBancaria);
     }
     public BigDecimal consultaSaldo(String numero){
-        ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
-                .orElseThrow(()-> new UsernameNotFoundException("Conta Bancária não existente!"));
+        ContaBancaria contaBancaria = buscarContaBancaria(numero);
         contaBancariaValidator.isAtiva(contaBancaria);
         return contaBancaria.getSaldo();
     }
     public List<TransacaoResponseDTO> extratoBancario(String numero){
-        ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
-                .orElseThrow(()-> new UsernameNotFoundException("Conta Bancária não existente!"));
+        ContaBancaria contaBancaria = buscarContaBancaria(numero);
         contaBancariaValidator.isAtiva(contaBancaria);
 
         List<Transacao> transacaos = transacaoRepository.findByContaOrigem(contaBancaria);
@@ -72,8 +70,7 @@ public class ContaBancariaService {
 
     @Transactional
     public void desativarConta(String numero){
-        ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
-                .orElseThrow(()-> new UsernameNotFoundException("Conta Bancária não existente!"));
+        ContaBancaria contaBancaria = buscarContaBancaria(numero);
         if(contaBancaria.getStatus() == StatusConta.ENCERRADA){
             throw new IllegalArgumentException("Sua conta já está encerrada!");
         }
@@ -85,24 +82,26 @@ public class ContaBancariaService {
     }
     @Transactional
     public void bloquearConta(String numero){
-        ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
-                .orElseThrow(()-> new UsernameNotFoundException("Conta bancaria não existente!"));
+        ContaBancaria contaBancaria = buscarContaBancaria(numero);
         contaBancariaValidator.isAtiva(contaBancaria);
         contaBancaria.setStatus(StatusConta.BLOQUEADA);
         contaBancariaRepository.save(contaBancaria);
     }
     @Transactional
     public void desbloquearConta(String numero){
-        ContaBancaria contaBancaria = contaBancariaRepository.findContaBancariaByNumero(numero)
-                .orElseThrow(()-> new UsernameNotFoundException("Conta bancaria não existente!"));
+        ContaBancaria contaBancaria = buscarContaBancaria(numero);
         Cliente cliente = contaBancaria.getCliente();
         if(!clienteRepository.existsByCpf(cliente.getCpf())){
-            throw new UsernameNotFoundException("Usuário não existente!");
+            throw new ResourceNotFoundException("Usuário não existente!");
         }
         if(contaBancaria.getStatus() != StatusConta.BLOQUEADA){
             throw new IllegalArgumentException("Essa conta não está bloqueada!");
         }
         contaBancaria.setStatus(StatusConta.ATIVA);
         contaBancariaRepository.save(contaBancaria);
+    }
+    private ContaBancaria buscarContaBancaria(String numero){
+        return contaBancariaRepository.findContaBancariaByNumero(numero)
+                .orElseThrow(()-> new ResourceNotFoundException("Conta bancaria não existente!"));
     }
 }

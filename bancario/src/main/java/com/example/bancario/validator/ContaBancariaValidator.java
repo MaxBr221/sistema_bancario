@@ -1,11 +1,10 @@
 package com.example.bancario.validator;
 
-import com.example.bancario.model.*;
+import com.example.bancario.model.Cliente;
+import com.example.bancario.model.ContaBancaria;
+import com.example.bancario.model.StatusConta;
 import com.example.bancario.repository.LancamentoContabilRespository;
 import org.springframework.stereotype.Component;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Component
 public class ContaBancariaValidator {

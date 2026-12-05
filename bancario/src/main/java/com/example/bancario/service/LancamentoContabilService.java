@@ -1,11 +1,12 @@
 package com.example.bancario.service;
 
 import com.example.bancario.dto.response.LancamentoContabilResponseDTO;
+import com.example.bancario.exception.IllegalArgumentException;
 import com.example.bancario.model.*;
 import com.example.bancario.repository.LancamentoContabilRespository;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -104,7 +105,7 @@ public class LancamentoContabilService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         if (totalDebito.compareTo(totalCredito) != 0) {
-            throw new IllegalStateException(
+            throw new IllegalArgumentException(
                     "Lançamento contábil não está equilibrado."
             );
         }

@@ -56,7 +56,7 @@ public class AuthController {
         novoCliente.setStatusConta(StatusConta.ATIVA);
         clienteRepository.save(novoCliente);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new RegisterResponse(novoCliente.getNomeCompleto(),
+        return ResponseEntity.status(HttpStatus.CREATED).body(new RegisterResponse(novoCliente.getId(),
                 novoCliente.getCriadoEm()));
     }
 }

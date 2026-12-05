@@ -1,6 +1,7 @@
 package com.example.bancario.service;
 
 import com.example.bancario.dto.response.TransacaoResponseDTO;
+import com.example.bancario.exception.ResourceNotFoundException;
 import com.example.bancario.model.*;
 import com.example.bancario.repository.ContaBancariaRepository;
 import com.example.bancario.repository.ContaContabilRepository;
@@ -9,7 +10,6 @@ import com.example.bancario.validator.ContaBancariaValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,17 +28,15 @@ public class TransacaoService {
     @Transactional
     public TransacaoResponseDTO deposito(Long id, BigDecimal valorDeposito){
         ContaBancaria contaBancaria = contaBancariaRepository.findById(id)
-                .orElseThrow(() -> new UsernameNotFoundException("Conta Bancaria não encontrada!"));
+                .orElseThrow(() -> new ResourceNotFoundException("Conta Bancaria não encontrada!"));
         contaBancariaValidator.isAtiva(contaBancaria);
 
         if(valorDeposito.compareTo(BigDecimal.ZERO) <= 0){
             throw new IllegalArgumentException("Não é possivel depositar valor menor ou igual a zero.");
         }
-        ContaContabil contaCaixa = contaContabilRepository.findByCodigo("1.01")
-                        .orElseThrow(() -> new RuntimeException("Conta Caixa não encontrada"));
 
-        ContaContabil contaDepositosClientes = contaContabilRepository.findByCodigo("2.01")
-                        .orElseThrow(() -> new RuntimeException("Conta de depósitos não encontrada"));
+        ContaContabil contaCaixa = buscarContaContabil("1.01");
+        ContaContabil contaDepositosClientes = buscarContaContabil("2.01");
 
         Transacao transacao = new Transacao();
 
@@ -64,20 +62,17 @@ public class TransacaoService {
     @Transactional
     public TransacaoResponseDTO transferencia(Long idContaDestino, BigDecimal valorTransferencia){
         ContaBancaria contaBancariaDestino = contaBancariaRepository.findById(idContaDestino)
-                .orElseThrow(() -> new UsernameNotFoundException("Conta Bancaria não encontrada!"));
+                .orElseThrow(() -> new ResourceNotFoundException("Conta Bancaria não encontrada!"));
         contaBancariaValidator.isAtiva(contaBancariaDestino);
 
-        ContaContabil contaCaixa = contaContabilRepository.findByCodigo("1.01")
-                        .orElseThrow(() -> new RuntimeException("Conta Caixa não encontrada"));
-
-        ContaContabil contaDepositosClientes = contaContabilRepository.findByCodigo("2.01")
-                        .orElseThrow(() -> new RuntimeException("Conta de depósitos não encontrada"));
+        ContaContabil contaCaixa = buscarContaContabil("1.01");
+        ContaContabil contaDepositosClientes = buscarContaContabil("2.01");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Cliente cliente = (Cliente) authentication.getPrincipal();
 
         ContaBancaria contaBancariaOrigem = contaBancariaRepository.findClienteById(cliente.getId())
-                .orElseThrow(()-> new UsernameNotFoundException("Conta Bancaria não encontrada!"));
+                .orElseThrow(()-> new ResourceNotFoundException("Conta Bancaria não encontrada!"));
 
         Transacao transacao = new Transacao();
 
@@ -105,15 +100,13 @@ public class TransacaoService {
     @Transactional
     public TransacaoResponseDTO saque(Long id, BigDecimal valorSaque){
         ContaBancaria contaBancaria = contaBancariaRepository.findById(id)
-                .orElseThrow(() -> new UsernameNotFoundException("Conta Bancaria não encontrada!"));
+                .orElseThrow(() -> new ResourceNotFoundException("Conta Bancaria não encontrada!"));
         contaBancariaValidator.isAtiva(contaBancaria);
 
         Transacao transacao = new Transacao();
-        ContaContabil contaCaixa = contaContabilRepository.findByCodigo("1.01")
-                        .orElseThrow(() -> new RuntimeException("Conta Caixa não encontrada"));
 
-        ContaContabil contaDepositosClientes = contaContabilRepository.findByCodigo("2.01")
-                        .orElseThrow(() -> new RuntimeException("Conta de depósitos não encontrada"));
+        ContaContabil contaCaixa = buscarContaContabil("1.01");
+        ContaContabil contaDepositosClientes = buscarContaContabil("2.01");
 
         if(valorSaque.compareTo(transacao.getValor()) > 0){
             throw new IllegalArgumentException("Valor de saque maior que valor disponivel em conta.");
@@ -133,6 +126,10 @@ public class TransacaoService {
         contaBancariaRepository.save(contaBancaria);
 
         return new TransacaoResponseDTO(transacaoSalva);
+    }
+    private ContaContabil buscarContaContabil(String numero){
+        return contaContabilRepository.findByCodigo(numero)
+                .orElseThrow(() -> new ResourceNotFoundException("Conta contábil não encontrada: " + numero));
     }
 
 }

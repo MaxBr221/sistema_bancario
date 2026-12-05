@@ -2,12 +2,12 @@ package com.example.bancario.service;
 
 import com.example.bancario.dto.request.ClienteRequestDTO;
 import com.example.bancario.dto.response.ClienteResponseDTO;
+import com.example.bancario.exception.ResourceNotFoundException;
 import com.example.bancario.model.Cliente;
 import com.example.bancario.repository.ClienteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,8 +19,7 @@ public class ClienteService {
 
     //buscar usuário por id
     public ClienteResponseDTO findById(Long id){
-        Cliente cliente = clienteRepository.findById(id)
-                .orElseThrow(()-> new UsernameNotFoundException("Usuário não encontrado!"));
+        Cliente cliente = buscaCliente(id);
         return new ClienteResponseDTO(cliente);
     }
 
@@ -31,8 +30,7 @@ public class ClienteService {
     }
     @Transactional
     public ClienteResponseDTO update(Long id, ClienteRequestDTO clienteRequestDTO){
-        Cliente cliente = clienteRepository.findById(id)
-                .orElseThrow(()-> new UsernameNotFoundException("Usuário não cadastrado!"));
+        Cliente cliente = buscaCliente(id);
 
         cliente.setNomeCompleto(clienteRequestDTO.nomeCompleto());
         cliente.setTelefone(clienteRequestDTO.telefone());
@@ -44,9 +42,12 @@ public class ClienteService {
     }
     @Transactional
     public void delete(Long id){
-        Cliente cliente = clienteRepository.findById(id)
-            .orElseThrow(()-> new UsernameNotFoundException("Usuário não cadastrado!"));
-
+        Cliente cliente = buscaCliente(id);
         clienteRepository.delete(cliente);
+    }
+    private Cliente buscaCliente(Long id){
+        return clienteRepository.findById(id)
+                .orElseThrow(()-> new ResourceNotFoundException("Usuário não cadastrado!"));
+
     }
 }

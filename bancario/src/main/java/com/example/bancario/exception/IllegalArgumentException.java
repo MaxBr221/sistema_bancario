@@ -1,0 +1,6 @@
+package com.example.bancario.exception;
+
+public class IllegalArgumentException extends java.lang.IllegalArgumentException {
+    public IllegalArgumentException(String message) {
+    }
+}
